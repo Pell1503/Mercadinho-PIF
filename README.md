@@ -49,7 +49,11 @@ roteiro_testes.md   roteiro com 16 casos
 tests/              entradas (.in) e run_tests.sh
 ```
 
+## Relatório do grupo
+O relatório técnico do trabalho (objetivo, organização do código, funcionalidades, decisões de projeto,
+testes e divisão de tarefas) está no arquivo **[relatorio.pdf](relatorio.pdf)**.
+
 ## Integrantes
-- [Nome 1] – [matrícula]
-- [Nome 2] – [matrícula]
-- ...
+- Pedro Soares
+- João Guilherme
+- Thomas Barlavento
