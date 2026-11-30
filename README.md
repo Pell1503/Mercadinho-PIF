@@ -51,7 +51,7 @@ tests/              entradas (.in) e run_tests.sh
 
 ## Relatório do grupo
 O relatório técnico do trabalho (objetivo, organização do código, funcionalidades, decisões de projeto,
-testes e divisão de tarefas) está no arquivo **[relatorio.pdf](relatorioTecnico.pdf)**.
+testes e divisão de tarefas) está no arquivo **[relatorio.pdf](RelatorioTecnico.pdf)**.
 
 ## Integrantes
 - Pedro Soares
