@@ -1,6 +1,6 @@
-# PDV Mercadinho (C)
+# Mercadinho do Cesar – PDV (C)
 
-Sistema de ponto de venda para mercadinho, em Linguagem C, rodando no terminal com
+Sistema de ponto de venda do **Mercadinho do Cesar**, em Linguagem C, rodando no terminal com
 **todos os dados em memória** (sem arquivos).
 
 ## Funcionalidades
@@ -11,12 +11,16 @@ Sistema de ponto de venda para mercadinho, em Linguagem C, rodando no terminal c
 5. Venda com vários itens: soma itens repetidos, valida estoque, remove último item, cancela venda, calcula troco e imprime cupom
 6. Relatório do dia: nº de vendas, unidades, faturamento, ticket médio, maior venda, troco, produtos vendidos, mais vendido, alertas de estoque
 7. Carregar 8 produtos de exemplo (facilita testes e apresentação)
+8. **Alterar preço de produto** (novo): atualiza o preço de um produto já cadastrado, com a mesma validação do cadastro; vale só para vendas futuras
+9. **Histórico de vendas do dia** (novo): lista cada venda finalizada (nº, unidades, total, valor pago e troco) com totais ao final
+
+O nome da loja também aparece no cabeçalho do menu e no cupom de cada venda.
 
 ## Compilar e executar
 ```bash
 make          # ou: gcc -std=c99 -Wall -Wextra -o pdv main.c
 ./pdv
-make test     # executa os 13 casos de teste automatizados
+make test     # executa os 16 casos de teste automatizados
 ```
 No Windows (MinGW): `gcc -std=c99 -o pdv.exe main.c` e `pdv.exe`.
 
@@ -25,9 +29,9 @@ No Windows (MinGW): `gcc -std=c99 -o pdv.exe main.c` e `pdv.exe`.
 |----------|------|
 | Condicionais | `if/else` em validações; `switch` no menu |
 | Repetição | `do-while` (menu), `for(;;)` (leitura/venda), `for` (listagens, buscas) |
-| Vetores | `produtos[]`, `itens[]` (carrinho), `ord[]` |
+| Vetores | `produtos[]`, `itens[]` (carrinho), `ord[]`, `historico.vendas[]` |
 | Funções | uma função por tarefa (cadastro, venda, relatório, leitura…) |
-| struct | `Produto`, `ItemVenda`, `ResumoDia` |
+| struct | `Produto`, `ItemVenda`, `ResumoDia`, `RegistroVenda`, `Historico` |
 | Ponteiros (bônus) | `Produto *buscarPorCodigo()`, `int *total`, `ItemVenda.produto`, vetor de ponteiros para ordenar |
 
 ## Decisões de projeto
@@ -41,7 +45,7 @@ main.c              código-fonte
 Makefile
 README.md
 relatorio.pdf       relatório do grupo (1–2 páginas)
-roteiro_testes.md   roteiro com 13 casos
+roteiro_testes.md   roteiro com 16 casos
 tests/              entradas (.in) e run_tests.sh
 ```
 

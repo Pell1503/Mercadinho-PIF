@@ -1,9 +1,9 @@
-# Roteiro de Testes – PDV Mercadinho
+# Roteiro de Testes – PDV Mercadinho do Cesar
 
-**Como executar:** `make` e depois `make test` (roda os 13 casos automaticamente).
+**Como executar:** `make` e depois `make test` (roda os 16 casos automaticamente).
 Para rodar um caso manualmente: `./pdv < tests/ct04.in`
 
-> Em todos os casos (exceto CT01, CT02, CT11 e CT13) a opção **7** (carregar produtos de exemplo)
+> Em todos os casos (exceto CT01, CT02, CT11, CT13 e CT16) a opção **7** (carregar produtos de exemplo)
 > é usada primeiro. Produtos de exemplo: 1001 Arroz 5kg R$ 25,90 (20 un.) · 1002 Feijao 1kg R$ 8,49 (30) ·
 > 1003 Acucar 1kg R$ 4,59 (25) · 1004 Cafe 500g R$ 12,90 (15) · 1005 Leite Integral 1L R$ 5,49 (40) ·
 > 1006 Biscoito Recheado R$ 2,99 (3) · 1007 Refrigerante 2L R$ 8,99 (12) · 1008 Sabao em Po 1kg R$ 18,90 (8).
@@ -23,10 +23,15 @@ Para rodar um caso manualmente: `./pdv < tests/ct04.in`
 | CT11 | Relatório sem vendas | Opção 6 logo ao iniciar | 0 vendas; "Nenhuma venda registrada hoje" | `ct11.in` |
 | CT12 | Listagem ordenada por nome | Opção 7; opção 3 → ordem 2 | "Acucar 1kg" aparece antes de "Arroz 5kg" | `ct12.in` |
 | CT13 | Venda sem produtos | Opção 5 sem cadastrar nada | "Nenhum produto cadastrado..." | `ct13.in` |
+| CT14 | Alterar preço e vender com o novo preço | Opção 7; opção 8 com código inexistente `9999`; opção 8 com `1001`, preço `0` (inválido) e depois `30`; venda de 1 × Arroz, pagar R$ 50 | "Produto nao encontrado"; "O valor deve ser de pelo menos R$ 0,01"; "Preco de Arroz 5kg alterado: R$ 25,90 -> R$ 30,00"; cupom com total R$ 30,00 e troco R$ 20,00 | `ct14.in` |
+| CT15 | Histórico de vendas do dia | Opção 7; Venda 1: 1001×2 (paga R$ 100); Venda 2: 1002×1 (paga R$ 10); opção 9 | Duas linhas no histórico (51,80 / 100,00 / 48,20 e 8,49 / 10,00 / 1,51); 2 vendas; 3 unidades; faturamento R$ 60,29 | `ct15.in` |
+| CT16 | Histórico sem vendas | Opção 9 logo ao iniciar | "Nenhuma venda registrada hoje" | `ct16.in` |
 
 ## Cálculos conferidos manualmente
 - CT04: 2 × 25,90 = 51,80 → 100,00 − 51,80 = **48,20**
 - CT06: 2 × 25,90 + 3 × 5,49 = 51,80 + 16,47 = **68,27** → 200,00 − 68,27 = **131,73**
+- CT14: 1 × 30,00 = 30,00 → 50,00 − 30,00 = **20,00**
+- CT15: 51,80 + 8,49 = **60,29**; 2 + 1 = **3** unidades
 - CT10: (2×25,90 + 3×2,99) = 60,77; + 8,49 = **69,26**; ticket médio 69,26 / 2 = **34,63**; troco 39,23 + 1,51 = **40,74**
 
 ## Registro de execução (preencher pelo grupo)

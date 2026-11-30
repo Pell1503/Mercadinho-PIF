@@ -10,6 +10,8 @@
 #define COD_INICIAL   1001
 #define LIM_QTD      10000
 #define LIM_PRECO  1000000
+#define MAX_VENDAS    200
+#define NOME_LOJA   "MERCADINHO DO CESAR"
 
 typedef long long Centavos;
 
@@ -36,6 +38,20 @@ typedef struct {
     Centavos totalTroco;
 } ResumoDia;
 
+/* Resumo de uma venda finalizada (usado no historico do dia) */
+typedef struct {
+    int      numero;
+    int      unidades;
+    Centavos total;
+    Centavos pago;
+    Centavos troco;
+} RegistroVenda;
+
+typedef struct {
+    RegistroVenda vendas[MAX_VENDAS];
+    int           n;
+} Historico;
+
 static void     lerLinha(const char *msg, char *buf, int n);
 static int      lerInt(const char *msg, int min, int max);
 static Centavos lerCentavos(const char *msg, Centavos min);
@@ -56,11 +72,14 @@ static void     listarProdutos(Produto *lista, int total);
 static void     consultarProduto(Produto *lista, int total);
 static void     detalharProduto(const Produto *p);
 static void     carregarExemplos(Produto *lista, int *total);
+static void     alterarPreco(Produto *lista, int total);
 
 static ItemVenda *encontrarItem(ItemVenda *itens, int n, const Produto *p);
 static void     mostrarCarrinho(const ItemVenda *itens, int n, Centavos total);
-static void     realizarVenda(Produto *lista, int total, ResumoDia *dia);
+static void     realizarVenda(Produto *lista, int total, ResumoDia *dia,
+                              Historico *hist);
 static void     relatorioDia(const Produto *lista, int total, const ResumoDia *dia);
+static void     historicoVendas(const Historico *hist);
 
 static void     mostrarMenu(void);
 
@@ -438,6 +457,45 @@ static void carregarExemplos(Produto *lista, int *total)
     printf("%d produto(s) de exemplo carregado(s).\n", novos);
 }
 
+static void alterarPreco(Produto *lista, int total)
+{
+    int      codigo;
+    Produto *p;
+    Centavos novo;
+    char     antigo[32], atual[32];
+
+    pausaTitulo("ALTERAR PRECO");
+
+    if (total == 0) {
+        printf("Nenhum produto cadastrado.\n");
+        return;
+    }
+
+    codigo = lerInt("Codigo do produto (0 = voltar): ", 0, 999999);
+    if (codigo == 0) return;
+
+    p = buscarPorCodigo(lista, total, codigo);
+    if (p == NULL) {
+        printf("Produto nao encontrado.\n");
+        return;
+    }
+
+    formatarReais(p->preco, antigo, sizeof antigo);
+    printf("Produto: %s | preco atual: %s\n", p->nome, antigo);
+
+    do {
+        novo = lerCentavos("Novo preco unitario (R$): ", 1);
+        if (novo > LIM_PRECO) {
+            printf("  Preco maximo permitido: R$ %d,00.\n", LIM_PRECO / 100);
+        }
+    } while (novo > LIM_PRECO);
+
+    p->preco = novo;
+    formatarReais(p->preco, atual, sizeof atual);
+    printf("Preco de %s alterado: %s -> %s\n", p->nome, antigo, atual);
+    printf("(vale apenas para vendas futuras; vendas ja feitas nao mudam)\n");
+}
+
 static ItemVenda *encontrarItem(ItemVenda *itens, int n, const Produto *p)
 {
     int i;
@@ -464,7 +522,8 @@ static void mostrarCarrinho(const ItemVenda *itens, int n, Centavos total)
     printf("  TOTAL PARCIAL: %s\n\n", unit);
 }
 
-static void realizarVenda(Produto *lista, int total, ResumoDia *dia)
+static void realizarVenda(Produto *lista, int total, ResumoDia *dia,
+                          Historico *hist)
 {
     ItemVenda itens[MAX_ITENS];
     int       nItens = 0, codigo, qtd, i, unidades = 0;
@@ -583,7 +642,20 @@ static void realizarVenda(Produto *lista, int total, ResumoDia *dia)
     dia->totalTroco    += troco;
     if (totalVenda > dia->maiorVenda) dia->maiorVenda = totalVenda;
 
+    if (hist->n < MAX_VENDAS) {
+        RegistroVenda *r = &hist->vendas[hist->n++];
+        r->numero   = dia->numVendas;
+        r->unidades = unidades;
+        r->total    = totalVenda;
+        r->pago     = pago;
+        r->troco    = troco;
+    } else {
+        printf("Aviso: historico cheio (%d vendas); esta venda nao sera listada nele.\n",
+               MAX_VENDAS);
+    }
+
     printf("\n==================== CUPOM ====================\n");
+    printf("%*s\n", (int)(47 + strlen(NOME_LOJA)) / 2, NOME_LOJA);
     printf("Venda numero: %d\n", dia->numVendas);
     for (i = 0; i < nItens; i++) {
         formatarReais(itens[i].produto->preco, a, sizeof a);
@@ -660,9 +732,40 @@ static void relatorioDia(const Produto *lista, int total, const ResumoDia *dia)
     if (!temBaixo) printf("  Nenhum produto com estoque baixo.\n");
 }
 
+static void historicoVendas(const Historico *hist)
+{
+    int      i, unidades = 0;
+    Centavos soma = 0;
+    char     a[32], b[32], c[32];
+
+    pausaTitulo("HISTORICO DE VENDAS DO DIA");
+
+    if (hist->n == 0) {
+        printf("Nenhuma venda registrada hoje.\n");
+        return;
+    }
+
+    printf("\n%-5s %9s %13s %13s %13s\n", "VENDA", "UNIDADES", "TOTAL", "PAGO", "TROCO");
+    printf("-----------------------------------------------------------\n");
+    for (i = 0; i < hist->n; i++) {
+        formatarReais(hist->vendas[i].total, a, sizeof a);
+        formatarReais(hist->vendas[i].pago,  b, sizeof b);
+        formatarReais(hist->vendas[i].troco, c, sizeof c);
+        printf("%-5d %9d %13s %13s %13s\n", hist->vendas[i].numero,
+               hist->vendas[i].unidades, a, b, c);
+        unidades += hist->vendas[i].unidades;
+        soma     += hist->vendas[i].total;
+    }
+    printf("-----------------------------------------------------------\n");
+    formatarReais(soma, a, sizeof a);
+    printf("Total de vendas ......: %d\n", hist->n);
+    printf("Unidades vendidas ....: %d\n", unidades);
+    printf("Faturamento ..........: %s\n", a);
+}
+
 static void mostrarMenu(void)
 {
-    printf("\n=========== PDV MERCADINHO ===========\n");
+    printf("\n========== %s ==========\n", NOME_LOJA);
     printf(" 1 - Cadastrar produto\n");
     printf(" 2 - Entrada em estoque\n");
     printf(" 3 - Listar produtos\n");
@@ -670,8 +773,10 @@ static void mostrarMenu(void)
     printf(" 5 - Nova venda\n");
     printf(" 6 - Relatorio do dia\n");
     printf(" 7 - Carregar produtos de exemplo\n");
+    printf(" 8 - Alterar preco de produto\n");
+    printf(" 9 - Historico de vendas do dia\n");
     printf(" 0 - Sair\n");
-    printf("======================================\n");
+    printf("==========================================\n");
 }
 
 int main(void)
@@ -679,20 +784,25 @@ int main(void)
     Produto   produtos[MAX_PRODUTOS];
     int       totalProdutos = 0;
     ResumoDia dia = {0, 0, 0, 0, 0};
+    Historico historico;
     int       opcao;
+
+    historico.n = 0;
 
     do {
         mostrarMenu();
-        opcao = lerInt("Escolha uma opcao: ", 0, 7);
+        opcao = lerInt("Escolha uma opcao: ", 0, 9);
 
         switch (opcao) {
             case 1: cadastrarProduto(produtos, &totalProdutos);        break;
             case 2: entradaEstoque(produtos, totalProdutos);           break;
             case 3: listarProdutos(produtos, totalProdutos);           break;
             case 4: consultarProduto(produtos, totalProdutos);         break;
-            case 5: realizarVenda(produtos, totalProdutos, &dia);      break;
+            case 5: realizarVenda(produtos, totalProdutos, &dia, &historico); break;
             case 6: relatorioDia(produtos, totalProdutos, &dia);       break;
             case 7: carregarExemplos(produtos, &totalProdutos);        break;
+            case 8: alterarPreco(produtos, totalProdutos);             break;
+            case 9: historicoVendas(&historico);                       break;
             case 0: printf("\nEncerrando o PDV. Ate logo!\n");         break;
         }
     } while (opcao != 0);
