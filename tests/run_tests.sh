@@ -21,6 +21,7 @@ check() {
 }
 
 check ct01 "Cadastro valido e listagem" \
+    'MERCADINHO DO CESAR' \
     'Produto cadastrado com sucesso! Codigo: 1001' \
     '1001 +Arroz 5kg +R\$ 25,90 +10$'
 check ct02 "Validacoes do cadastro" \
@@ -30,7 +31,7 @@ check ct02 "Validacoes do cadastro" \
 check ct03 "Entrada em estoque e consulta" \
     'Novo estoque de Arroz 5kg: 40' 'Produto nao encontrado' 'Estoque \.+: 40'
 check ct04 "Venda simples com troco e baixa no estoque" \
-    'TOTAL \.+: R\$ 51,80' 'PAGO \.+: R\$ 100,00' 'TROCO \.+: R\$ 48,20' \
+    'MERCADINHO DO CESAR' 'TOTAL \.+: R\$ 51,80' 'PAGO \.+: R\$ 100,00' 'TROCO \.+: R\$ 48,20' \
     '1001 +Arroz 5kg +R\$ 25,90 +18$'
 check ct05 "Estoque insuficiente / codigo inexistente / venda vazia" \
     'Estoque insuficiente! Disponivel: 3' 'Produto nao encontrado' \
@@ -54,6 +55,18 @@ check ct11 "Relatorio sem vendas" \
     'Vendas realizadas \.+: 0' 'Nenhuma venda registrada hoje'
 check ct13 "Venda sem produtos cadastrados" \
     'Nenhum produto cadastrado'
+
+check ct14 "Alterar preco e vender com o novo preco" \
+    'Produto nao encontrado' 'O valor deve ser de pelo menos R\$ 0,01' \
+    'Preco de Arroz 5kg alterado: R\$ 25,90 -> R\$ 30,00' \
+    'TOTAL \.+: R\$ 30,00' 'TROCO \.+: R\$ 20,00'
+check ct15 "Historico de vendas do dia (2 vendas)" \
+    '1 +2 +R\$ 51,80 +R\$ 100,00 +R\$ 48,20' \
+    '2 +1 +R\$ 8,49 +R\$ 10,00 +R\$ 1,51' \
+    'Total de vendas \.+: 2' 'Unidades vendidas \.+: 3' \
+    'Faturamento \.+: R\$ 60,29'
+check ct16 "Historico sem vendas" \
+    'HISTORICO DE VENDAS DO DIA' 'Nenhuma venda registrada hoje'
 
 # ct12: ordem alfabetica (Acucar deve aparecer antes de Arroz)
 out=$("$BIN" < tests/ct12.in 2>&1)
